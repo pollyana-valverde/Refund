@@ -1,3 +1,11 @@
+import { Input } from "../components/Input";
+
 export function SignIn() {
-    return <h1>Sign In Page</h1>;
+  return (
+    <form action="" className="w-full flex flex-col gap-4">
+      <Input required legend="Email" type="email" placeholder="seu@email.com" />
+      
+      <Input required legend="Senha" type="password" placeholder="********" />
+    </form>
+  );
 }
