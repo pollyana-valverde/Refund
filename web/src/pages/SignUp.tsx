@@ -1,6 +1,20 @@
 import { useState } from "react";
+import z, { ZodError } from "zod";
+
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
+
+const signUpSchema = z.object({
+  name: z.string().trim().min(2, { message: "Informe o nome" }),
+  email: z.email({ message: "E-mail inválido" }),
+  password: z
+    .string()
+    .min(6, { message: "A senha deve ter no mínimo 6 caracteres" }),
+    passwordConfirm: z.string({message: "Confirme a senha"}),
+}).refine((data) => data.password === data.passwordConfirm, {
+  message: "As senhas não coincidem",
+  path: ["passwordConfirm"],
+});
 
 export function SignUp() {
   const [name, setName] = useState("");
@@ -12,7 +26,22 @@ export function SignUp() {
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    alert(`Nome: ${name}\nEmail: ${email}\nSenha: ${password}\nConfirmação de Senha: ${passwordConfirm}`);
+    try {
+      setIsLoading(true);
+
+      const data = signUpSchema.parse({ name, email, password, passwordConfirm });
+
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const errors = error.issues.map((err) => err.message).join("\n");
+
+        alert(errors);
+      }
+
+      alert("Erro ao cadastrar usuário. Tente novamente.");
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -24,7 +53,7 @@ export function SignUp() {
         onChange={(e) => setName(e.target.value)}
       />
 
-       <Input
+      <Input
         required
         legend="Email"
         type="email"
@@ -52,7 +81,12 @@ export function SignUp() {
         Cadastrar
       </Button>
 
-      <a href="/" className="text-sm font-semibold text-gray-100 mt-10 mb-4 text-center hover:text-green-800 transition ease-linear">Já tenho conta</a>
+      <a
+        href="/"
+        className="text-sm font-semibold text-gray-100 mt-10 mb-4 text-center hover:text-green-800 transition ease-linear"
+      >
+        Já tenho conta
+      </a>
     </form>
   );
 }
