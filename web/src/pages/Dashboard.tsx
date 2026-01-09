@@ -1,17 +1,45 @@
 import { useState } from "react";
 
 import searchSvg from "../assets/search.svg";
+import { CATEGORIES } from "../utils/categories";
+import { formatCurrency } from "../utils/formatCurrency";
 
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
+import { RefundItem } from "../components/RefundItem";
+import { Pagination } from "../components/Pagination";
+
+const REFUND_EXAMPLE = {
+  id: "1",
+  name: "Pollyana",
+  category: "Transport",
+  amount: formatCurrency(34.5),
+  categoryImg: CATEGORIES["transport"].icon,
+};
 
 export function Dashboard() {
   const [name, setName] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(10);
 
   function fetchRefunds(e: React.FormEvent) {
     e.preventDefault();
 
     console.log("Fetching refunds for:", name);
+  }
+
+  function handlePagination(action: "next" | "previous") {
+    setPage((prevPage) => {
+      if (action === "next" && prevPage < totalPages) {
+        return prevPage + 1;
+      }
+
+      if (action === "previous" && prevPage > 1) {
+        return prevPage - 1;
+      }
+
+      return prevPage;
+    });
   }
 
   return (
@@ -29,9 +57,20 @@ export function Dashboard() {
         />
 
         <Button variant="icon" type="submit">
-            <img src={searchSvg} alt="Buscar" className="w-5" />
+          <img src={searchSvg} alt="Buscar" className="w-5" />
         </Button>
       </form>
+
+      <div className="my-6 flex flex-col gap-4 max-h-85.5 overflow-y-scroll">
+        <RefundItem data={REFUND_EXAMPLE} />
+      </div>
+
+      <Pagination
+        current={page}
+        total={totalPages}
+        onNext={() => handlePagination("next")}
+        onPrevious={() => handlePagination("previous")}
+      />
     </div>
   );
 }
