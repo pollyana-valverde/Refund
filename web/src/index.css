@@ -15,3 +15,13 @@
 
   --text-xxs: 0.625rem;
 }
+
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("./assets/chevron-down.svg");
+  background-repeat: no-repeat;
+  background-position: right .7rem center;
+  background-size: 1.25rem auto;
+}
