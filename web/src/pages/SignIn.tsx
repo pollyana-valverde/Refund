@@ -1,5 +1,8 @@
 import { useActionState } from "react";
 import z, { ZodError } from "zod";
+import { AxiosError } from "axios";
+
+import { api } from "../services/api";
 
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
@@ -10,9 +13,6 @@ const signInSchema = z.object({
 });
 
 export function SignIn() {
-  // const [email, setEmail] = useState("");
-  // const [password, setPassword] = useState("");
-  // const [isLoading, setIsLoading] = useState(false);/
   const [state, formAction, isLoading] = useActionState(handleSignIn, null);
 
   async function handleSignIn(_: any, formData: FormData) {
@@ -22,7 +22,9 @@ export function SignIn() {
         password: formData.get("password"),
       });
 
-      console.log("Login realizado com sucesso:", data);
+      const response = await api.post("/sessions", data);
+
+      console.log(response.data);
 
       await new Promise((resolve) => setTimeout(resolve, 2000));
     } catch (error) {
@@ -31,10 +33,14 @@ export function SignIn() {
       if (error instanceof ZodError) {
         const errors = error.issues.map((err) => err.message).join("\n");
 
-        return {message: errors};
+        return { message: errors };
       }
 
-      return {message: "Erro ao fazer login. Tente novamente."};
+      if (error instanceof AxiosError) {
+        return { message: error?.response?.data.message };
+      }
+
+      return { message: "Erro ao fazer login. Tente novamente." };
     }
   }
 
@@ -46,7 +52,6 @@ export function SignIn() {
         legend="Email"
         type="email"
         placeholder="seu@email.com"
-        // onChange={(e) => setEmail(e.target.value)}
       />
 
       <Input
@@ -55,10 +60,11 @@ export function SignIn() {
         legend="Senha"
         type="password"
         placeholder="********"
-        // onChange={(e) => setPassword(e.target.value)}
       />
 
-      <p className="text-sm text-red-600 text-center my-4 font-medium">{state?.message}</p>
+      <p className="text-sm text-red-600 text-center my-4 font-medium">
+        {state?.message}
+      </p>
 
       <Button type="submit" isLoading={isLoading}>
         Entrar
