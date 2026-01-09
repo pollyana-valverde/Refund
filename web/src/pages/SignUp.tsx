@@ -1,20 +1,26 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
 import z, { ZodError } from "zod";
+import { AxiosError } from "axios";
+
+import { api } from "../services/api";
 
 import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 
-const signUpSchema = z.object({
-  name: z.string().trim().min(2, { message: "Informe o nome" }),
-  email: z.email({ message: "E-mail inválido" }),
-  password: z
-    .string()
-    .min(6, { message: "A senha deve ter no mínimo 6 caracteres" }),
-    passwordConfirm: z.string({message: "Confirme a senha"}),
-}).refine((data) => data.password === data.passwordConfirm, {
-  message: "As senhas não coincidem",
-  path: ["passwordConfirm"],
-});
+const signUpSchema = z
+  .object({
+    name: z.string().trim().min(2, { message: "Informe o nome" }),
+    email: z.email({ message: "E-mail inválido" }),
+    password: z
+      .string()
+      .min(6, { message: "A senha deve ter no mínimo 6 caracteres" }),
+    passwordConfirm: z.string({ message: "Confirme a senha" }),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    message: "As senhas não coincidem",
+    path: ["passwordConfirm"],
+  });
 
 export function SignUp() {
   const [name, setName] = useState("");
@@ -23,19 +29,41 @@ export function SignUp() {
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  function onSubmit(e: React.FormEvent) {
+  const navigate = useNavigate();
+
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     try {
       setIsLoading(true);
 
-      const data = signUpSchema.parse({ name, email, password, passwordConfirm });
+      const data = signUpSchema.parse({
+        name,
+        email,
+        password,
+        passwordConfirm,
+      });
 
+      await api.post("/users", data);
+
+      if (
+        confirm(
+          "Usuário cadastrado com sucesso! Deseja ir para a tela de login?"
+        )
+      ) {
+        navigate("/");
+      }
     } catch (error) {
+      console.log(error);
+
       if (error instanceof ZodError) {
         const errors = error.issues.map((err) => err.message).join("\n");
 
-        alert(errors);
+        return alert(errors);
+      }
+
+      if (error instanceof AxiosError) {
+        return alert(error?.response?.data.message);
       }
 
       alert("Erro ao cadastrar usuário. Tente novamente.");
