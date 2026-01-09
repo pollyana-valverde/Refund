@@ -1,13 +1,22 @@
 import { BrowserRouter } from "react-router";
 
-// import { AuthRoutes } from "./auth.routes";
+import { Loading } from "../components/Loading";
+
+import { AuthRoutes } from "./Auth.routes";
 // import { EmployeeRoutes } from "./Employee.routes";
-import { ManagerRoutes } from "./Manager.routes";
+// import { ManagerRoutes } from "./Manager.routes";
+
+const isLoading = false;
 
 export function Routes() {
-    return (
-        <BrowserRouter>
-            <ManagerRoutes />
-        </BrowserRouter>
-    );
+
+  if (isLoading) {
+    return <Loading />;
+  }
+
+  return (
+    <BrowserRouter>
+      <AuthRoutes />
+    </BrowserRouter>
+  );
 }
