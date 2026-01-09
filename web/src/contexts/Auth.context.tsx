@@ -1,0 +1,62 @@
+import { useState, useEffect, createContext, type ReactNode } from "react";
+import { set } from "zod";
+
+type AuthContext = {
+  isLoading: boolean;
+  session: null | UserAPIResponse;
+  save: (data: UserAPIResponse) => void;
+  remove: () => void;
+};
+
+const LOCAL_STORAGE_KEY = "@refund";
+
+export const AuthContext = createContext({} as AuthContext);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<null | UserAPIResponse>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  function save(data: UserAPIResponse) {
+    localStorage.setItem(
+      `${LOCAL_STORAGE_KEY}:user`,
+      JSON.stringify(data.user)
+    );
+    localStorage.setItem(`${LOCAL_STORAGE_KEY}:token`, data.token);
+
+    setSession(data);
+  }
+
+  function remove() {
+    localStorage.removeItem(`${LOCAL_STORAGE_KEY}:user`);
+    localStorage.removeItem(`${LOCAL_STORAGE_KEY}:token`);
+
+    setSession(null);
+    setIsLoading(false);
+
+    window.location.assign("/");
+  }
+
+  function loadUser() {
+    const user = localStorage.getItem(`${LOCAL_STORAGE_KEY}:user`);
+    const token = localStorage.getItem(`${LOCAL_STORAGE_KEY}:token`);
+
+    if (user && token) {
+      setSession({
+        user: JSON.parse(user),
+        token,
+      });
+    }
+
+    setIsLoading(false);
+  }
+
+  useEffect(() => {
+    loadUser();
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ session, save, remove,isLoading }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
