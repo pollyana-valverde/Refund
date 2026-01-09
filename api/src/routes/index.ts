@@ -8,7 +8,7 @@ import { uploadsRoutes } from "./uploads-routes"
 import { ensureAuthenticated } from "@/middlewares/ensure-authenticated"
 
 const routes = Router()
-
+// 
 // Rotas publicas.
 routes.use("/users", usersRoutes)
 routes.use("/sessions", sessionsRoutes)

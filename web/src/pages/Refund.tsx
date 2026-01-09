@@ -1,5 +1,9 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import z, { ZodError } from "zod";
+import { AxiosError } from "axios";
+
+import { api } from "../services/api";
 
 import fileSvg from "../assets/file.svg";
 import { CATEGORIES, CATEGORIES_KEYS } from "../utils/categories";
@@ -9,32 +13,71 @@ import { Select } from "../components/Select";
 import { Upload } from "../components/Upload";
 import { Button } from "../components/Button";
 
+const refundSchema = z.object({
+  name: z.string().min(3, "Informe um nome válido"),
+  category: z.string().nonempty("Informe a categoria"),
+  amount: z.coerce
+    .number({ message: "Informe um valor válido" })
+    .positive("Informe um valor válido e superior a 0"),
+});
+
 export function Refund() {
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
-  const [filename, setFilename] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
   const params = useParams<{ id: string }>();
 
-  function onSubmit(e: React.FormEvent) {
+  async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     if (params.id) {
       return navigate(-1);
     }
 
-    console.log({ name, amount, category, filename });
+    try {
+      setIsLoading(true);
 
-    setIsLoading(true);
+      if (!file) {
+        return alert("Selecione um arquivo de comprovante");
+      }
 
-    setTimeout(() => {
-      setIsLoading(false);
+      const fileUploadForm = new FormData();
+      fileUploadForm.append("file", file);
 
-      navigate("/confirm", { state: { fromSubmit: true } });
-    }, 2000);
+      console.log(fileUploadForm);
+      const response = await api.post("/uploads", fileUploadForm);
+
+
+      const data = refundSchema.parse({
+        name,
+        amount: Number(amount.replace(",", ".")),
+        category,
+      });
+
+      await api.post("/refunds", { ...data, filename: response.data.filename, });
+
+      setTimeout(() => {
+        setIsLoading(false);
+
+        navigate("/confirm", { state: { fromSubmit: true } });
+      }, 2000);
+    } catch (error) {
+      console.log(error);
+
+      if (error instanceof ZodError) {
+        alert(error.issues[0].message);
+      }
+
+      if (error instanceof AxiosError) {
+        alert(error.response?.data.message);
+      }
+
+      alert("Erro ao enviar solicitação de reembolso.");
+    }
   }
 
   return (
@@ -94,9 +137,9 @@ export function Refund() {
         </a>
       ) : (
         <Upload
-          required
-          filename={filename?.name}
-          onChange={(e) => e.target.files && setFilename(e.target.files[0])}
+          // required
+          filename={file && file?.name}
+          onChange={(e) => e.target.files && setFile(e.target.files[0])}
         />
       )}
 
