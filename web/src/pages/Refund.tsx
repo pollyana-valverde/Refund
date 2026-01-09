@@ -20,7 +20,14 @@ export function Refund() {
     e.preventDefault();
 
     console.log({ name, amount, category, filename });
-    navigate("/confirm", {state: { fromSubmit: true }});
+    setIsLoading(true);
+
+    setTimeout(() => {
+      setIsLoading(false);
+
+      navigate("/confirm", {state: { fromSubmit: true }});
+    }, 2000);
+
   }
 
   return (
