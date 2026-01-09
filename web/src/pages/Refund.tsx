@@ -22,9 +22,9 @@ const refundSchema = z.object({
 });
 
 export function Refund() {
-  const [name, setName] = useState("teste");
-  const [amount, setAmount] = useState("12");
-  const [category, setCategory] = useState("others");
+  const [name, setName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [category, setCategory] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
