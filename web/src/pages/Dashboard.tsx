@@ -12,7 +12,7 @@ import { Button } from "../components/Button";
 import { RefundItem, type RefundItemProps } from "../components/RefundItem";
 import { Pagination } from "../components/Pagination";
 
-const PER_PAGE = 2;
+const PER_PAGE = 5;
 
 export function Dashboard() {
   const [name, setName] = useState("");

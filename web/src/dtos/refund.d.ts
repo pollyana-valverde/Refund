@@ -4,7 +4,7 @@ type RefundAPIResponse = {
   name: string;
   category: CategoriesAPIEnum;
   amount: number;
-  fileUrl: string;
+  filename: string;
   user: {
     name: string;
   };
